@@ -13,7 +13,7 @@
 
 gcc14Stdenv.mkDerivation (finalAttrs: {
   pname = "edk2-cix-codgician";
-  version = "1.3.1-unstable-2026-11-03";
+  version = "1.3.3-unstable-2026-12-05";
 
   # codgician/edk2-cix supplies the board build glue (src/Makefile) and records
   # which revisions of the three firmware trees belong together. Its submodules
@@ -21,35 +21,35 @@ gcc14Stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "codgician";
     repo = "edk2-cix";
-    rev = "25679f3c51c9b7ee12e106303a44e2abcd2333a7";
-    hash = "sha256-X58n0y6QMs2A/+aXW76GulE+dba29sGa6n8ypudqio0=";
+    rev = "a6e1a573d51bed36cebf721f11b730f79cf60c52";
+    hash = "sha256-DvaKXpJ/WyF/N9xQL6rU9HYmaE4vVVP73HWqHo4IHng=";
   };
 
   edk2 = fetchFromGitHub {
     owner = "codgician";
     repo = "edk2";
-    rev = "ea01532bb776252b0e94387d0ba41f8a314af550";
+    rev = "41145d6c7192f26dedb5a5b318956848592fcabd";
     fetchSubmodules = true;
-    hash = "sha256-5Upcivnyi6EbCv4RqQShlxKgBw6CcdCbHvFpTSFL8/g=";
+    hash = "sha256-Zcbd9NOBvusze/Y/5z4ZY2B8/I9bsY8DCidVwQhtZJ8=";
   };
 
   edk2Platforms = fetchFromGitHub {
     owner = "codgician";
     repo = "edk2-platforms";
-    rev = "e79427a218672ffe5b6c6c49cc01a54346941d3a";
-    hash = "sha256-iq8kA7SEPgLTvnxo9O8bEpoCUA51yNnw9KqY02hjTe4=";
+    rev = "2ae575cf123f1080ef010fbdb855519d2a6998ba";
+    hash = "sha256-E1HAF+rJEcxaCzJPbi/uNOy4M2RxCZoPwxhTLdan3/c=";
   };
 
   edk2NonOsi = fetchFromGitHub {
-    owner = "radxa";
+    owner = "codgician";
     repo = "edk2-non-osi";
-    rev = "f567460e07814038c6ff1aef79cc5c71ba237b83";
-    hash = "sha256-N/q5R97fRw98OGrGjNMX1JPncl496sd1GsPrap/3HzA=";
+    rev = "4e99786e4caaf531bb9b04f097a018917463ae81";
+    hash = "sha256-39u3ck2bpXVKzNmwlul4AoSTsutCVw2G2/pTnLaOjdQ=";
   };
 
   # Commit time of the newest firmware-tree pin. It sets the SMBIOS release date
   # and PrePi's __DATE__/__TIME__, so the same pins always give the same volumes.
-  env.SOURCE_DATE_EPOCH = "1793703890";
+  env.SOURCE_DATE_EPOCH = "1796455955";
 
   sourceRoot = "${finalAttrs.src.name}/src";
 
@@ -107,8 +107,8 @@ gcc14Stdenv.mkDerivation (finalAttrs: {
     # The release's debian/changelog version, which the updater keeps as the
     # version prefix.
     "DEB_VERSION=${lib.head (lib.splitString "-" finalAttrs.version)}"
-    "Build/O6/RELEASE_GCC5/cix_flash_ota.bin"
-    "Build/O6/RELEASE_GCC5/cix_flash_all.bin"
+    "Build/O6/RELEASE_GCC/cix_flash_ota.bin"
+    "Build/O6/RELEASE_GCC/cix_flash_all.bin"
   ];
 
   # EDK2 draws a random stack-cookie table per build and picks each module's
@@ -117,8 +117,8 @@ gcc14Stdenv.mkDerivation (finalAttrs: {
   # the hash seed: the same pins then always produce the same volumes.
   env.PYTHONHASHSEED = "0";
   preBuild = ''
-    mkdir -p Build/O6/RELEASE_GCC5
-    python3 - Build/O6/RELEASE_GCC5 ${finalAttrs.edk2.rev} ${finalAttrs.edk2Platforms.rev} <<'EOF'
+    mkdir -p Build/O6/RELEASE_GCC
+    python3 - Build/O6/RELEASE_GCC ${finalAttrs.edk2.rev} ${finalAttrs.edk2Platforms.rev} <<'EOF'
     import hashlib, json, sys
     out, *pins = sys.argv[1:]
     for bits in (32, 64):
@@ -139,7 +139,7 @@ gcc14Stdenv.mkDerivation (finalAttrs: {
   doCheck = true;
   checkPhase = ''
     runHook preCheck
-    out_dir=Build/O6/RELEASE_GCC5
+    out_dir=Build/O6/RELEASE_GCC
     test "$(stat -c %s "$out_dir/cix_flash_all.bin")" = 8388608
     # The FD is exactly the compact volume, and the packaged images carry it
     # unchanged; the PCR0 prediction below therefore describes them.
@@ -157,7 +157,7 @@ gcc14Stdenv.mkDerivation (finalAttrs: {
 
   installPhase = ''
     runHook preInstall
-    out_dir=Build/O6/RELEASE_GCC5
+    out_dir=Build/O6/RELEASE_GCC
     firmwareDir="$out/share/edk2/radxa/orion-o6"
     mkdir -p "$firmwareDir"
     cp "$out_dir"/cix_flash_ota.bin "$out_dir"/cix_flash_all.bin "$out_dir"/BuildOptions "$firmwareDir/"
