@@ -58,9 +58,12 @@ stdenv.mkDerivation (finalAttrs: {
     gdk-pixbuf
   ];
 
-  # Upstream meson installs the gschema XML but never compiles it.
+  # Some releases install a gschema XML but do not compile it; newer releases
+  # may not ship schemas at all.
   postInstall = ''
-    glib-compile-schemas "$out/share/glib-2.0/schemas"
+    if [ -d "$out/share/glib-2.0/schemas" ]; then
+      glib-compile-schemas "$out/share/glib-2.0/schemas"
+    fi
   '';
 
   passthru.updateScript = nix-update-script { };
