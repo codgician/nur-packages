@@ -69,6 +69,8 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "reims-vgpu-guest";
   inherit (reims-vgpu) version src;
 
+  patches = [ ./extended-xr10-formats.patch ];
+
   # The warnings that are errors are those of Xcode's clang.
   postPatch = ''
     sed -i -e 's/ -Werror//' -e 's/-mkernel/& ${kernelFlags}/' \
