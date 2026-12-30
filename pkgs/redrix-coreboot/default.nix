@@ -84,9 +84,6 @@ gcc14Stdenv.mkDerivation (finalAttrs: {
     # Upstream unconditionally fetches/checks out EDK2 even when it is already
     # present. Nix supplies the complete pinned source before the build instead.
     ./edk2-offline.patch
-    # If these two pads are locked, a reboot leaves them in GPIO mode and the
-    # right USB-C port gets no USB4 link.
-    ./usb4-sideband-pads.patch
   ];
 
   postPatch = ''
